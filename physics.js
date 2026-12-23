@@ -28,13 +28,15 @@ const drag = (v, [a, b]) => a * v + b * v * Math.abs(v);
 export const newBoat = (o = {}) => ({ x: 0, y: -100, h: 0, u: 0, v: 0, r: 0, port: 0, stbd: 0, ...o });
 
 // orders: port and stbd levers from -1 to 1, thruster -1 (bow to port) to 1
-export function step(b, orders, wind, dt, k = handling) {
+// current: how the water itself moves. The boat's own speeds are through the water.
+export const still = { x: 0, y: 0 };
+export function step(b, orders, wind, dt, current = still, k = handling) {
   b.port += (orders.port - b.port) * Math.min(1, dt / k.engineLag);
   b.stbd += (orders.stbd - b.stbd) * Math.min(1, dt / k.engineLag);
   const push = (e) => e * (e > 0 ? k.ahead : k.astern);
   const tp = push(b.port), ts = push(b.stbd);
   const f = forward(b.h), s = starboard(b.h);
-  const wx = wind.x - (f[0] * b.u + s[0] * b.v), wy = wind.y - (f[1] * b.u + s[1] * b.v);
+  const [gx, gy] = ground(b, current), wx = wind.x - gx, wy = wind.y - gy;
   const wind_ = Math.hypot(wx, wy), wu = wx * f[0] + wy * f[1], wv = wx * s[0] + wy * s[1];
   const walk = k.propWalk * (Math.max(0, -tp) - Math.max(0, -ts));
   const bow = clamp(orders.thruster, -1, 1) * k.thruster * clamp(1 - Math.abs(b.u) / k.thrusterFades, 0, 1);
@@ -47,9 +49,19 @@ export function step(b, orders, wind, dt, k = handling) {
   b.v += (Y - u * b.r) * dt;
   b.r += N * dt;
   const f2 = forward(b.h), s2 = starboard(b.h);
-  b.x += (f2[0] * b.u + s2[0] * b.v) * dt;
-  b.y += (f2[1] * b.u + s2[1] * b.v) * dt;
+  b.x += (f2[0] * b.u + s2[0] * b.v + current.x) * dt;
+  b.y += (f2[1] * b.u + s2[1] * b.v + current.y) * dt;
   b.h += b.r * dt;
+}
+
+// Speed over the ground, as x and y
+export function ground(b, current = still) {
+  const f = forward(b.h), s = starboard(b.h);
+  return [f[0] * b.u + s[0] * b.v + current.x, f[1] * b.u + s[1] * b.v + current.y];
+}
+export function setGround(b, vx, vy, current = still) {
+  const f = forward(b.h), s = starboard(b.h), x = vx - current.x, y = vy - current.y;
+  b.u = x * f[0] + y * f[1]; b.v = x * s[0] + y * s[1];
 }
 
 // Outline of a hull, bow up, centred on 0,0
@@ -94,11 +106,18 @@ export function overlap(A, B) {
   return { n, depth, at: middle(pts.length ? pts : A) };
 }
 
+// The same, for the yacht and one thing in the harbour. Skips anything far away.
+const bounds = (P) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of P) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a, b, c, d]; };
+export function touching(b, o) {
+  const q = (o.bounds ??= bounds(o.shape)), m = LENGTH / 2 + 1;
+  if (b.x + m < q[0] || b.x - m > q[2] || b.y + m < q[1] || b.y - m > q[3]) return null;
+  return overlap(place(hull(), b.x, b.y, b.h), o.shape);
+}
+
 // Push the yacht off whatever it is touching. Returns how hard it hit (m/s), or 0.
-export function bounce(b, c) {
+export function bounce(b, c, current = still) {
   b.x += c.n[0] * c.depth; b.y += c.n[1] * c.depth;
-  const f = forward(b.h), s = starboard(b.h);
-  let vx = f[0] * b.u + s[0] * b.v, vy = f[1] * b.u + s[1] * b.v;
+  let [vx, vy] = ground(b, current);
   const rx = c.at[0] - b.x, ry = c.at[1] - b.y;
   const px = vx - b.r * ry, py = vy + b.r * rx;
   const vn = px * c.n[0] + py * c.n[1];
@@ -108,7 +127,7 @@ export function bounce(b, c) {
   hit(...c.n, -vn * 1.12 * mass(...c.n));
   const tx = -c.n[1], ty = c.n[0], vt = px * tx + py * ty;
   hit(tx, ty, clamp(-vt * mass(tx, ty), 0.15 * vn, -0.15 * vn));
-  b.u = vx * f[0] + vy * f[1]; b.v = vx * s[0] + vy * s[1];
+  setGround(b, vx, vy, current);
   return -vn;
 }
 
@@ -116,6 +135,16 @@ export function bounce(b, c) {
 export const GENTLE = 0.25;
 export const damage = (speed, price = 1) => speed < GENTLE ? 0 : Math.round(700 * (speed - 0.2) ** 2 * price) * 1000;
 
-export const sternGap = (b) => -Math.max(...place(hull(), b.x, b.y, b.h).map((p) => p[1]));
-export const parked = (b) =>
-  sternGap(b) < 3.5 && Math.abs(Math.atan2(Math.sin(b.h), Math.cos(b.h))) < 0.09 && Math.hypot(b.u, b.v) < 0.18 && Math.abs(b.r) < 0.012;
+// Distance from the nearest part of the yacht to the quay
+export const quayGap = (b) => -Math.max(...place(hull(), b.x, b.y, b.h).map((p) => p[1]));
+export const offLine = (b, goal) => { const d = b.h - goal.h; return Math.atan2(Math.sin(d), Math.cos(d)); };
+
+// Close enough for the crew to throw the lines ashore?
+export const inReach = (b, goal, current = still) =>
+  quayGap(b) < (goal.side ? 2.2 : 3.5) && Math.abs(offLine(b, goal)) < 0.09 && Math.abs(b.x - goal.x) < 7 && Math.hypot(...ground(b, current)) < 0.4;
+// The lines take the last of the way off her
+export function haul(b, dt, current = still) {
+  const k = Math.max(0, 1 - 0.7 * dt), [x, y] = ground(b, current);
+  setGround(b, x * k, y * k, current); b.r *= k;
+}
+export const parked = (b, goal, current = still) => inReach(b, goal, current) && Math.hypot(...ground(b, current)) < 0.15 && Math.abs(b.r) < 0.012;
