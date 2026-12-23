@@ -138,13 +138,3 @@ export const damage = (speed, price = 1) => speed < GENTLE ? 0 : Math.round(700 
 // Distance from the nearest part of the yacht to the quay
 export const quayGap = (b) => -Math.max(...place(hull(), b.x, b.y, b.h).map((p) => p[1]));
 export const offLine = (b, goal) => { const d = b.h - goal.h; return Math.atan2(Math.sin(d), Math.cos(d)); };
-
-// Close enough for the crew to throw the lines ashore?
-export const inReach = (b, goal, current = still) =>
-  quayGap(b) < (goal.side ? 2.2 : 3.5) && Math.abs(offLine(b, goal)) < 0.09 && Math.abs(b.x - goal.x) < 7 && Math.hypot(...ground(b, current)) < 0.4;
-// The lines take the last of the way off her
-export function haul(b, dt, current = still) {
-  const k = Math.max(0, 1 - 0.7 * dt), [x, y] = ground(b, current);
-  setGround(b, x * k, y * k, current); b.r *= k;
-}
-export const parked = (b, goal, current = still) => inReach(b, goal, current) && Math.hypot(...ground(b, current)) < 0.15 && Math.abs(b.r) < 0.012;

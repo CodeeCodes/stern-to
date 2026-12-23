@@ -22,4 +22,8 @@ export function crunch(v) {
   if (!a || a.state !== "running") return; const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
   n.buffer = noise(0.9); f.type = "lowpass"; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(90, t + 0.8); g.gain.setValueAtTime(Math.min(0.8, 0.15 + v * 0.5), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.85); n.connect(f); f.connect(g); g.connect(out); n.start();
 }
+export function chain() {
+  if (!a || a.state !== "running") return; const t = a.currentTime;
+  for (let i = 0; i < 26; i++) { const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), at = t + i * 0.055 + Math.random() * 0.02; n.buffer = noise(0.05); f.type = "bandpass"; f.frequency.value = 1500 + Math.random() * 1400; f.Q.value = 6; g.gain.setValueAtTime(0.5 * (1 - i / 34), at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.05); n.connect(f); f.connect(g); g.connect(out); n.start(at); }
+}
 export function mute(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; }
