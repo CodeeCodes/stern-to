@@ -24,10 +24,13 @@ button:focus-visible,.lever:focus-visible{outline:3px solid var(--sun);outline-o
 #radio b{color:var(--sun);font-size:19px;line-height:1;margin-right:4px}
 
 .side{position:fixed;bottom:var(--bot);width:92px;display:grid;gap:10px}
-.port{left:var(--pad)}.stbd{right:var(--padr)}
+.side{align-content:end}.port{left:var(--pad)}.stbd{right:var(--padr)}
 .thrust{height:58px;border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:5px}
 .thrust svg{width:22px;fill:currentColor}
 .thrust.down{background:var(--sun)}
+.crew{height:50px;padding:0 6px;font-size:15px;line-height:1.1;text-align:center;touch-action:manipulation}
+.crew:disabled{background:#fffdf699;color:#0d2c36b3;cursor:default}
+.crew.go{background:var(--sun)}.crew.fast{background:var(--ink);color:#fff}.crew.strain{background:var(--red);color:#fff}
 .lever{position:relative;height:clamp(150px,36vh,270px);border-radius:14px;background:var(--red);color:#fff;cursor:grab;touch-action:none}
 .stbd .lever{background:var(--green)}
 .lever::before{content:"";position:absolute;left:50%;top:34px;bottom:34px;width:10px;margin-left:-5px;border-radius:5px;background:#0004}
@@ -47,7 +50,8 @@ h1{font-size:clamp(60px,11vh,100px);line-height:.84;margin:0}
 #levels span{font-weight:500;font-size:15px;grid-column:1/-1}
 @media(hover:none){.keys{display:none}}
 @media(max-width:560px){#menu{top:auto;max-height:76%;justify-content:flex-start;border-radius:22px 22px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom,0px));gap:9px}h1{font-size:60px}#hud{gap:6px}#hud>p,#wind{padding:7px 8px}#hud b{font-size:19px}#hud #speed{min-width:78px}#hud #bill{min-width:62px}#tools{gap:6px}#tools button{width:44px;padding:9px}#wind svg{width:28px}.side{width:84px}}
-@media(max-height:480px){.lever{height:44vh}.thrust{height:46px}h1{font-size:54px}#menu{justify-content:flex-start;gap:8px;padding-top:14px}}
+@media(max-height:480px){.side{gap:6px}.lever{height:34vh}.thrust{height:42px}.crew{font-size:14px}h1{font-size:54px}#menu{justify-content:flex-start;gap:8px;padding-top:14px}}
+@media(max-height:360px){.lever{height:28vh}.lever i{font-size:12px;top:4px}.lever i+i{bottom:4px}.thrust{height:38px}}
 @media(max-width:360px){#wind svg{display:none}}
 
 #result{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);overflow-y:auto;touch-action:pan-y;background:var(--paper);border-radius:18px;padding:24px}

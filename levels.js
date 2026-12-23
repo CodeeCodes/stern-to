@@ -76,4 +76,5 @@ export const windAt = (level, t) => {
   return { kn, x: Math.sin(to) * kn / 1.944, y: -Math.cos(to) * kn / 1.944 };
 };
 
-export const stars = (level, bill, secs) => (bill ? (bill < 250000 ? 1 : 0) : secs <= level.par ? 3 : 2);
+// The third star needs a good time and, when stern to the quay, the anchor down
+export const stars = (level, bill, secs, anchored = true) => (bill ? (bill < 250000 ? 1 : 0) : secs <= level.par && (anchored || level.goal?.side) ? 3 : 2);

@@ -216,3 +216,20 @@ export function lights(c, boats, t) {
   });
   c.restore();
 }
+
+// Chain on the seabed, seen through the water
+export function chain(c, from, to, mine) {
+  c.save(); c.globalAlpha = mine ? 0.75 : 0.2; c.strokeStyle = mine ? "#0d2c36" : "#06303a"; c.lineWidth = mine ? 0.5 : 0.42; c.setLineDash(mine ? [0.9, 0.55] : [0.7, 0.9]); c.beginPath(); c.moveTo(...from); c.lineTo(...to); c.stroke(); c.setLineDash([]);
+  c.translate(...to); c.rotate(Math.atan2(to[1] - from[1], to[0] - from[0]) + Math.PI / 2); c.strokeStyle = c.fillStyle = mine ? "#0d2c36" : "#06303a"; c.lineWidth = 0.6;
+  c.beginPath(); c.moveTo(0, 3); c.lineTo(0, -1.4); c.moveTo(-1.9, 0.2); c.quadraticCurveTo(-1.5, -1.5, 0, -1.6); c.quadraticCurveTo(1.5, -1.5, 1.9, 0.2); c.stroke();
+  if (mine) { c.globalAlpha = 1; c.beginPath(); c.arc(0, 0, 1.1, 0, 7); c.fillStyle = "#ef7d31"; c.fill(); c.lineWidth = 0.25; c.strokeStyle = "#fff"; c.stroke(); }
+  c.restore();
+}
+export function bollards(c, spots, ready) {
+  for (const [i, [x, y]] of spots.entries()) { c.fillStyle = "rgba(20,20,40,.35)"; c.beginPath(); c.arc(x + 0.3, y + 0.4, 0.85, 0, 7); c.fill(); c.fillStyle = ready[i] ? "#ffd15c" : "#22323a"; c.beginPath(); c.arc(x, y, 0.8, 0, 7); c.fill(); c.fillStyle = "#fff6"; c.beginPath(); c.arc(x - 0.2, y - 0.2, 0.32, 0, 7); c.fill(); }
+}
+// A mooring line. k runs from 0 to 1 while it is being thrown
+export function rope(c, from, to, k, tight) {
+  const x = from[0] + (to[0] - from[0]) * k, y = from[1] + (to[1] - from[1]) * k, sag = tight ? 0 : 1.1;
+  c.save(); c.lineCap = "round"; for (const [w, col] of [[0.62, "#0d2c36"], [0.36, "#fff6dc"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...from); c.quadraticCurveTo((from[0] + x) / 2 + sag, (from[1] + y) / 2, x, y); c.stroke(); } c.restore();
+}

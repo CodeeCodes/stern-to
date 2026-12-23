@@ -32,10 +32,13 @@
 
 <div id="controls" hidden>
   <div class="side port">
+    <button class="thrust crew" id="anchor" type="button">Drop anchor</button>
+    <button class="thrust crew" id="lineleft" type="button">Port line</button>
     <button class="thrust" id="bowport" type="button" aria-label="Bow thruster to port"><svg viewBox="0 0 24 24"><path d="M15 4L6 12L15 20Z"/></svg>Bow</button>
     <div class="lever" id="port" role="slider" tabindex="0" aria-label="Port engine" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i>Ahead</i><i>Astern</i><span class="knob"></span></div>
   </div>
   <div class="side stbd">
+    <button class="thrust crew" id="lineright" type="button">Stbd line</button>
     <button class="thrust" id="bowstbd" type="button" aria-label="Bow thruster to starboard">Bow<svg viewBox="0 0 24 24"><path d="M9 4L18 12L9 20Z"/></svg></button>
     <div class="lever" id="stbd" role="slider" tabindex="0" aria-label="Starboard engine" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i>Ahead</i><i>Astern</i><span class="knob"></span></div>
   </div>
@@ -45,8 +48,8 @@
   <h1>Stern To</h1>
   <p>Park a 50 metre yacht in berth 12. The owner is watching.</p>
   <div id="levels"></div>
-  <p class="how">Each lever runs one engine. Pull both back to go astern, or push one and pull the other to turn. The Bow buttons push the front sideways.</p>
-  <p class="how keys">Keyboard: W and S for port, up and down arrows for starboard, A and D for the bow, space to stop engines.</p>
+  <p class="how">Each lever runs one engine. Pull both back to go astern, or push one and pull the other to turn. The Bow buttons push the front sideways. Drop the anchor on the way in, then send both lines ashore, upwind one first.</p>
+  <p class="how keys">Keyboard: W and S for port, up and down arrows for starboard, A and D for the bow, space to stop engines, C for the anchor and chain, 1 and 2 for the lines.</p>
 </main>
 
 <section id="result" hidden aria-live="polite">
