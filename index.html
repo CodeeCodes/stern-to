@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Stern To</title>
-<meta name="claude:search" content="A yacht docking game. You steer a 50 metre superyacht with two engine levers and a bow thruster, and back it into a tight berth in a sunny Mediterranean harbour seen from above. Hit something and you get a repair bill. A boat parking simulator with three levels of wind.">
+<meta name="claude:search" content="A yacht docking game. You steer a 50 metre superyacht with two engine levers and a bow thruster, and park it in tight berths in Monaco, Fort Lauderdale and Cape Town, seen from above. Hit something and you get a repair bill. A boat parking simulator with five levels, star ratings and a daily challenge.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="Back a 50 metre superyacht into a tight berth without hitting anything.">
 <meta property="og:title" content="Stern To">
@@ -24,7 +24,7 @@
   <p id="speed"><b>0.0 kn</b><span>stopped</span></p>
   <p id="bill"><b>$0</b><span>damage</span></p>
   <div id="tools">
-    <button id="mute" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16 9q3 3 0 6M18.500 6q6 6 0 12"/></svg></button>
+    <button id="mute" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16 9q3 3 0 6M18.5 6q6 6 0 12"/></svg></button>
     <button id="quit" type="button" aria-label="Stop and choose a level"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
   </div>
 </div>
@@ -43,13 +43,14 @@
 
 <main id="menu">
   <h1>Stern To</h1>
-  <p>Back a 50 metre yacht into berth 12. The owner is watching.</p>
+  <p>Park a 50 metre yacht in berth 12. The owner is watching.</p>
   <div id="levels"></div>
   <p class="how">Each lever runs one engine. Pull both back to go astern, or push one and pull the other to turn. The Bow buttons push the front sideways.</p>
   <p class="how keys">Keyboard: W and S for port, up and down arrows for starboard, A and D for the bow, space to stop engines.</p>
 </main>
 
 <section id="result" hidden aria-live="polite">
+  <p class="stars" role="img"></p>
   <h2></h2>
   <p class="owner"></p>
   <ul></ul>
